@@ -1,0 +1,36 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /mock
+
+spring:
+  application:
+    name: mock-server
+  data:
+    mongodb:
+      host: localhost
+      port: 27017
+      database: mockdb
+      auto-index-creation: true
+
+mock:
+  server:
+    enable-cors: true
+    default-response:
+      status: 404
+      body: '{"error": "Mock not found", "timestamp": "${timestamp}", "path": "${path}"}'
+    request-logging: true
+    response-logging: true
+
+logging:
+  level:
+    com.mock: DEBUG
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

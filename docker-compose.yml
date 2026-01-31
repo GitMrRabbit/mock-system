@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6
+    container_name: mock-mongodb
+    ports:
+      - "${MONGO_PORT}:27017"
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+      - ./mongodb_logs:/var/log/mongodb
+    networks:
+      - mock-network
+    restart: unless-stopped
+
+  mock-admin-api:
+    build:
+      context: ./mock-admin-api
+      dockerfile: Dockerfile
+    container_name: mock-admin-api
+    ports:
+      - "${ADMIN_API_PORT}:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-docker}
+      SPRING_DATA_MONGODB_HOST: ${MONGO_HOST:-mongodb}
+      SPRING_DATA_MONGODB_PORT: ${MONGO_PORT:-27017}
+      SPRING_DATA_MONGODB_DATABASE: ${MONGO_DATABASE:-mockdb}
+      SPRING_DATA_MONGODB_USERNAME: ${MONGO_USERNAME}
+      SPRING_DATA_MONGODB_PASSWORD: ${MONGO_PASSWORD}
+      SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE: ${MONGO_AUTH_DB:-admin}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./logs/admin-api:/var/log
+    depends_on:
+      - mongodb
+    networks:
+      - mock-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/admin-api/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  mock-server:
+    build:
+      context: ./mock-server
+      dockerfile: Dockerfile
+    container_name: mock-server
+    ports:
+      - "${MOCK_SERVER_PORT}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-docker}
+      SPRING_DATA_MONGODB_HOST: ${MONGO_HOST:-mongodb}
+      SPRING_DATA_MONGODB_PORT: ${MONGO_PORT:-27017}
+      SPRING_DATA_MONGODB_DATABASE: ${MONGO_DATABASE:-mockdb}
+      SPRING_DATA_MONGODB_USERNAME: ${MONGO_USERNAME}
+      SPRING_DATA_MONGODB_PASSWORD: ${MONGO_PASSWORD}
+      SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE: ${MONGO_AUTH_DB:-admin}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MOCK_REQUEST_LOGGING: ${MOCK_REQUEST_LOGGING:-false}
+      MOCK_RESPONSE_LOGGING: ${MOCK_RESPONSE_LOGGING:-false}
+    volumes:
+      - ./logs/mock-server:/var/log
+    depends_on:
+      - mongodb
+      - mock-admin-api
+    networks:
+      - mock-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/mock/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  web-interface:
+    build:
+      context: ./mock-web-interface
+      dockerfile: Dockerfile
+    container_name: mock-web-interface
+    ports:
+      - "${WEB_INTERFACE_PORT}:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-docker}
+      SPRING_DATA_MONGODB_HOST: ${MONGO_HOST:-mongodb}
+      SPRING_DATA_MONGODB_PORT: ${MONGO_PORT:-27017}
+      SPRING_DATA_MONGODB_DATABASE: ${MONGO_DATABASE:-mockdb}
+      SPRING_DATA_MONGODB_USERNAME: ${MONGO_USERNAME}
+      SPRING_DATA_MONGODB_PASSWORD: ${MONGO_PASSWORD}
+      SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE: ${MONGO_AUTH_DB:-admin}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MOCK_API_BASE_URL: http://mock-admin-api:8081/admin-api
+    volumes:
+      - ./logs/web-interface:/var/log
+    depends_on:
+      - mongodb
+      - mock-admin-api
+    networks:
+      - mock-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  mock-network:
+    driver: bridge
+    name: mock-network
+
+volumes:
+  mongodb_data:
+    name: mock-mongodb-data

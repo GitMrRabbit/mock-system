@@ -1,0 +1,33 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: mock-web-interface
+  data:
+    mongodb:
+      host: localhost
+      port: 27017
+      database: mockdb
+      auto-index-creation: true
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    check-template-location: true
+
+mock:
+  api:
+    base-url: http://localhost:8081/admin-api
+
+logging:
+  level:
+    com.mock: INFO
+    org.thymeleaf: WARN
+    org.springframework: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

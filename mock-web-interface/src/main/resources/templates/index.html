@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock System Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            line-height: 1.5;
+            text-align: center;
+            text-decoration: none;
+            vertical-align: middle;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-radius: 0.25rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+
+        .btn-primary:hover {
+            background-color: #5a67d8;
+            border-color: #5a67d8;
+        }
+
+        .btn-secondary {
+            color: #333;
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dae0e5;
+            border-color: #d3d9df;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1rem;
+            color: #666;
+            font-size: 0.875rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            background: white;
+            color: #667eea;
+            border: 1px solid #667eea;
+            transition: all 0.2s;
+        }
+
+        .nav a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Mock System Dashboard</h1>
+        <p>Manage and monitor your mock endpoints</p>
+    </div>
+
+    <div class="nav">
+        <a href="/" class="active">Dashboard</a>
+        <a href="/templates">Templates</a>
+        <a href="/mocks">Mock Data</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3 th:text="${templates.size()}">0</h3>
+            <p>Total Templates</p>
+        </div>
+        <div class="stat-card">
+            <h3 th:text="${activeTemplates}">0</h3>
+            <p>Active Templates</p>
+        </div>
+        <div class="stat-card">
+            <h3 th:text="${mockData.size()}">0</h3>
+            <p>Total Mock Data</p>
+        </div>
+        <div class="stat-card">
+            <h3 th:text="${activeMocks}">0</h3>
+            <p>Active Mocks</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Recent Templates</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="template : ${templates}">
+                <td th:text="${template.id}">ID</td>
+                <td th:text="${template.name}">Name</td>
+                <td th:text="${template.requestConditions?.httpMethod}">Method</td>
+                <td th:text="${template.requestConditions?.pathPattern}">Path</td>
+                <td>
+                            <span th:if="${template.enabled}"
+                                  class="badge badge-success">Active</span>
+                    <span th:unless="${template.enabled}"
+                          class="badge badge-danger">Inactive</span>
+                </td>
+                <td class="actions">
+                    <a th:href="@{/templates/{id}(id=${template.id})}"
+                       class="btn btn-secondary">View</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Recent Mock Data</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Template ID</th>
+                <th>State</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="mock : ${mockData}">
+                <td th:text="${mock.id}">ID</td>
+                <td th:text="${mock.mockId}">Template ID</td>
+                <td>
+                            <span th:switch="${mock.state}">
+                                <span th:case="'ACTIVE'"
+                                      class="badge badge-success">Active</span>
+                                <span th:case="'INACTIVE'"
+                                      class="badge badge-warning">Inactive</span>
+                                <span th:case="'EXPIRED'"
+                                      class="badge badge-danger">Expired</span>
+                                <span th:case="*"
+                                      class="badge badge-secondary"
+                                      th:text="${mock.state}">State</span>
+                            </span>
+                </td>
+                <td th:text="${#dates.format(mock.createdAt, 'yyyy-MM-dd HH:mm')}">
+                    Created Date
+                </td>
+                <td class="actions">
+                    <a th:href="@{/mocks/{id}(id=${mock.id})}"
+                       class="btn btn-secondary">View</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Quick Actions</h2>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <a href="http://localhost:8080/mock/health"
+               target="_blank"
+               class="btn btn-primary">Check Mock Server</a>
+            <a href="http://localhost:8081/admin-api/swagger-ui.html"
+               target="_blank"
+               class="btn btn-primary">API Documentation</a>
+            <a href="/templates"
+               class="btn btn-primary">Manage Templates</a>
+            <a href="/mocks"
+               class="btn btn-primary">Manage Mock Data</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>System Information</h2>
+        <div style="margin-top: 1rem;">
+            <p><strong>Mock Server:</strong> http://localhost:8080/mock</p>
+            <p><strong>Admin API:</strong> http://localhost:8081/admin-api</p>
+            <p><strong>Web Interface:</strong> http://localhost:8082</p>
+            <p><strong>MongoDB:</strong> localhost:27017/mockdb</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Mock System v1.0.0 | Running on Java 11 | Spring Boot</p>
+    </div>
+</div>
+</body>
+</html>

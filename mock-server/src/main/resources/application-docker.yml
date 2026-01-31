@@ -1,0 +1,44 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /mock
+
+spring:
+  data:
+    mongodb:
+      host: ${SPRING_DATA_MONGODB_HOST:mongodb}
+      port: ${SPRING_DATA_MONGODB_PORT:27017}
+      database: ${SPRING_DATA_MONGODB_DATABASE:mockdb}
+      username: ${SPRING_DATA_MONGODB_USERNAME:mockapp}
+      password: ${SPRING_DATA_MONGODB_PASSWORD:mockapp123}
+      authentication-database: ${SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE:admin}
+
+mock:
+  server:
+    enable-cors: true
+    default-response:
+      status: 404
+      body: '{"error": "Mock not found", "timestamp": "${timestamp}", "path": "${path}"}'
+    request-logging: ${MOCK_REQUEST_LOGGING:false}
+    response-logging: ${MOCK_RESPONSE_LOGGING:false}
+
+logging:
+  level:
+    com.mock: ${LOG_LEVEL:INFO}
+    org.springframework.web: ${LOG_LEVEL:WARN}
+  file:
+    name: /var/log/mock-server.log
+    max-size: 10MB
+    max-history: 7
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} [%X{requestId}] - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always

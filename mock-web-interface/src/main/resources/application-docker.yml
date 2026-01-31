@@ -1,0 +1,35 @@
+server:
+  port: 8082
+
+spring:
+  data:
+    mongodb:
+      host: ${SPRING_DATA_MONGODB_HOST:mongodb}
+      port: ${SPRING_DATA_MONGODB_PORT:27017}
+      database: ${SPRING_DATA_MONGODB_DATABASE:mockdb}
+      username: ${SPRING_DATA_MONGODB_USERNAME:mockapp}
+      password: ${SPRING_DATA_MONGODB_PASSWORD:mockapp123}
+      authentication-database: ${SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE:admin}
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+
+mock:
+  api:
+    base-url: ${MOCK_API_BASE_URL:http://mock-admin-api:8081/admin-api}
+
+logging:
+  level:
+    com.mock: ${LOG_LEVEL:INFO}
+    org.thymeleaf: WARN
+    org.springframework: WARN
+  file:
+    name: /var/log/mock-web-interface.log
+    max-size: 10MB
+    max-history: 7
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
